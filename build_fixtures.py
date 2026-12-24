@@ -91,7 +91,7 @@ def norm_tsdb(events, key):
 
 def main():
     today = datetime.datetime.utcnow().date()
-    days = [(today + datetime.timedelta(days=d)).strftime("%Y%m%d") for d in (-1, 0, 1)]
+    days = [(today + datetime.timedelta(days=d)).strftime("%Y%m%d") for d in range(-3, 8)]
     matches, seen = [], set()
     for name, lid, src in LEAGUES:
         if src == "espn":
