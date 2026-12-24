@@ -1,0 +1,40 @@
+name: Build fixtures snapshot
+
+on:
+  schedule:
+    - cron: '10 22 * * *'
+    - cron: '0 7 * * *'
+    - cron: '0 11 * * *'
+    - cron: '0 15 * * *'
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fixtures
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build fixtures.json
+        run: python build_fixtures.py fixtures.json
+      - name: Commit if changed
+        run: |
+          git config user.name "fixtures-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add fixtures.json
+          if git diff --staged --quiet; then
+            echo "no changes"
+          else
+            git commit -m "fixtures: $(date -u +%FT%TZ)"
+            git pull --rebase --autostash
+            git push
+          fi
